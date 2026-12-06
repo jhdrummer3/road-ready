@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+# Road Ready for Sona: starts the game in its own Firefox window.
+#
+# The game is a web page, so Linda reads it like any page in Firefox.
+# This launcher serves the game from this computer only (127.0.0.1),
+# keeps the saved game in ~/.local/share/road-ready/save.json, and
+# stops when the game window closes.
+#
+# Copyright (C) 2026 Josh. GPL-3.0-or-later.
+
+import http.server
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+
+NAME = "Road Ready"
+PORT = 47615  # a fixed port keeps the browser's own saved settings
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+WEB = next((p for p in (
+    os.environ.get("ROAD_READY_WEB", ""),
+    os.path.join(HERE, "..", "share", "road-ready", "web"),
+    os.path.join(HERE, "..", "web"),
+) if p and os.path.isfile(os.path.join(p, "index.html"))), None)
+
+DATA = os.path.join(os.environ.get("XDG_DATA_HOME", os.path.expanduser("~/.local/share")), "road-ready")
+SAVE = os.path.join(DATA, "save.json")
+PROFILE = os.path.join(DATA, "firefox")
+SAVE_LOCK = threading.Lock()
+
+# Firefox settings for the game's own window: no welcome pages, sound allowed.
+PREFS = {
+    "browser.aboutwelcome.enabled": False,
+    "trailhead.firstrun.didSeeAboutWelcome": True,
+    "browser.startup.homepage_override.mstone": "ignore",
+    "startup.homepage_welcome_url": "",
+    "startup.homepage_welcome_url.additional": "",
+    "browser.shell.checkDefaultBrowser": False,
+    "datareporting.policy.dataSubmissionPolicyBypassNotification": True,
+    "toolkit.telemetry.reportingpolicy.firstRun": False,
+    "browser.sessionstore.resume_from_crash": False,
+    "browser.startup.page": 0,
+    "browser.tabs.warnOnClose": False,
+    "browser.warnOnQuit": False,
+    "media.autoplay.default": 0,
+    "browser.translations.automaticallyPopup": False,
+    "browser.toolbars.bookmarks.visibility": "never",
+    "browser.newtabpage.enabled": False,
+}
+
+firefox = None
+
+
+def say(text):
+    try:
+        subprocess.run(["spd-say", "-w", text], timeout=15)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    print(text, file=sys.stderr)
+
+
+class Game(http.server.SimpleHTTPRequestHandler):
+    extensions_map = dict(http.server.SimpleHTTPRequestHandler.extensions_map, **{
+        ".js": "text/javascript", ".webmanifest": "application/manifest+json", ".wav": "audio/wav"})
+
+    def __init__(self, *a, **kw):
+        super().__init__(*a, directory=WEB, **kw)
+
+    def log_message(self, *a):
+        pass  # keep the terminal quiet
+
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
+    def reply(self, code, body=b"", kind="text/plain"):
+        self.send_response(code)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        path = self.path.split("?")[0]
+        if path == "/platform.js":
+            return self.reply(200, b'window.RR_PLATFORM = "sona";\n', "text/javascript")
+        if path == "/save":
+            try:
+                with open(SAVE, "rb") as f:
+                    return self.reply(200, f.read(), "application/json")
+            except OSError:
+                return self.reply(200, b"null", "application/json")  # no save yet
+        return super().do_GET()
+
+    def do_PUT(self):
+        if self.path != "/save":
+            return self.reply(404)
+        body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        try:
+            json.loads(body)
+        except ValueError:
+            return self.reply(400)
+        # One save at a time, written whole, so a save is never half done.
+        with SAVE_LOCK:
+            fd, tmp = tempfile.mkstemp(dir=DATA, prefix=".save-")
+            with os.fdopen(fd, "wb") as f:
+                f.write(body)
+            os.replace(tmp, SAVE)
+        self.reply(204)
+
+    def do_DELETE(self):
+        if self.path == "/save" and os.path.exists(SAVE):
+            os.remove(SAVE)
+        self.reply(204)
+
+    def do_POST(self):
+        if self.path == "/quit":
+            self.reply(204)
+            if firefox:
+                firefox.terminate()
+            return
+        self.reply(404)
+
+
+def write_prefs():
+    os.makedirs(PROFILE, exist_ok=True)
+    with open(os.path.join(PROFILE, "user.js"), "w") as f:
+        for k, v in PREFS.items():
+            f.write("user_pref(%s, %s);\n" % (json.dumps(k), json.dumps(v)))
+
+
+def main():
+    global firefox
+    if not WEB:
+        say("Road Ready could not find its game files.")
+        return 1
+    browser = shutil.which("firefox")
+    if not browser:
+        say("Road Ready needs Firefox, and Firefox is not installed.")
+        return 1
+    os.makedirs(DATA, exist_ok=True)
+    try:
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), Game)
+    except OSError:
+        # Taken: most likely Road Ready is already open.
+        with socket.socket() as s:
+            if s.connect_ex(("127.0.0.1", PORT)) == 0:
+                say("Road Ready is already open. Look for its window with Alt Tab.")
+                return 0
+        raise
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    write_prefs()
+    url = "http://127.0.0.1:%d/" % PORT
+    firefox = subprocess.Popen([browser, "--no-remote", "--profile", PROFILE, "--new-window", url])
+    try:
+        firefox.wait()
+    except KeyboardInterrupt:
+        firefox.terminate()
+    server.shutdown()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

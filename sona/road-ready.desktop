@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Road Ready
+GenericName=Car and Truck Driving Game
+Comment=An accessible car and truck driving game you play by ear
+Exec=road-ready
+Icon=road-ready
+Terminal=false
+Categories=Game;Simulation;
+Keywords=driving;car;truck;CDL;audio game;accessible;

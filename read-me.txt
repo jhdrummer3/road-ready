@@ -1,0 +1,91 @@
+Road Ready
+==========
+
+Road Ready is a car and truck driving game you play by ear. It is made
+for Sona with the Linda screen reader, and for Android phones with
+TalkBack. It also works on iPhone and iPad with VoiceOver.
+
+You start with no license. Take lessons at the driving school, pass the
+written test and the road test, and earn your driver's license. Test
+drive and buy a car, do delivery jobs, then earn your CDL and haul
+freight for Uncle Ray. Buy your own truck and finish the story so far.
+
+Playing on Sona
+1. Open a terminal in the road-ready folder and run:
+   sona/install-local.sh
+2. Road Ready is now in the menu, under Games. It opens in its own
+   Firefox window.
+3. Your saved game is kept in ~/.local/share/road-ready/save.json.
+To remove it, run: sona/install-local.sh remove
+Your saved game is kept when you remove it.
+
+Playing on Android
+1. Copy RoadReady.apk to the phone: by USB cable or Google Drive.
+   Don't email it: Gmail blocks APK files. Or plug the phone in with
+   USB debugging on and run: adb install -r RoadReady.apk
+2. On the phone, open the file (for example from the Files app).
+3. Android asks to allow installing apps from that app. Choose
+   Settings, turn on "Allow from this source", then go back.
+4. Choose Install. Google Play Protect may warn that it doesn't know
+   this app. Choose "More details", then "Install anyway".
+It needs Android 8 or newer.
+
+Playing on iPhone and iPad
+Open https://jhdrummer3.github.io/road-ready/ in Safari. Then choose
+Share, then Add to Home Screen. It works offline after the first visit.
+Apple doesn't let web games lock the screen direction, so use the
+rotation lock in Control Center. Turn off silent mode to hear sounds.
+
+What's in the game
+- A story in seven chapters, from the bus station to Uncle Ray's offer.
+- 22 achievements, from "Behind the Wheel" to "To Be Continued".
+- Driving school: a guided first lesson, a written test on the rules
+  of the road, and a road test. Then CDL training: the pre-trip
+  inspection, the CDL written test, and a truck road test.
+- Four cars and four trucks to buy with money you earn. Every vehicle
+  must be test driven before you can buy it.
+- Delivery jobs in your car, and freight hauls in Ray's company truck
+  or your own. Pay goes up with your driving score.
+- Real driving controls: get in and out, buckle your seat belt, start
+  and stop the engine, shift between Park, Reverse and Drive, gas and
+  brake in steps, steering, turn signals and the horn.
+- Stop signs, traffic lights that change, crosswalks, turns, curves,
+  school zones, slow vehicles, highways and weigh stations.
+- 26 sounds: engines that rise with your speed, road noise, a rumble
+  strip on the side you are drifting to, doors, seat belt, horns, air
+  brakes, the turn signal and more.
+
+How to drive
+Every drive starts outside the vehicle. Get in, buckle your seat belt,
+and start the engine. Hold the brake, shift into Drive, and press Gas.
+Gas and Brake work in steps: each press gives a bit more.
+A rumble on your left or right means you're drifting off the road.
+Steer the other way. In curves, steer into the curve.
+Stop fully at stop signs, crosswalks and red lights. Signal before
+every turn and slow to 15 miles an hour, or 12 in a truck.
+At your destination: stop, shift into Park, turn off the engine, and
+get out.
+
+Keys on a computer
+Up arrow: gas.         Down arrow: brake.     X: full stop.
+Left and Right arrows: steer.
+Z: left signal.        C: right signal.
+G: get in or out.      U: seat belt.          E: engine.
+P: park.               R: reverse.            D: drive.
+H: horn.               S: status.             N: what's next.
+A: repeat the last message.                   Escape: pause.
+On a phone, every control is a button with a clear name.
+
+Settings
+- Screen direction on Android: turn with the device, portrait, or
+  landscape.
+- Volume and engine volume.
+- Assisted or normal steering.
+- Short or full hints.
+- Vibration.
+- Voice: use your screen reader, the game's own voice, or both. The
+  game's own voice is for playing without a screen reader.
+
+The game's source code is at https://github.com/jhdrummer3/road-ready
+It is free software under the GPL, version 3 or later. The sounds were
+made for the game and are free for anyone to use (CC0).

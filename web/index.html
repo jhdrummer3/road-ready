@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Road Ready</title>
+<meta name="description" content="An accessible car and truck driving game you play by ear.">
+<meta name="theme-color" content="#10141c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Road Ready">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="screen">
+  <h1>Road Ready</h1>
+  <p>Loading the game.</p>
+  <noscript><p>Road Ready needs JavaScript turned on.</p></noscript>
+</main>
+<!-- Screen readers read messages placed here. -->
+<div id="live-polite-a" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<div id="live-polite-b" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<div id="live-assertive" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+<script src="platform.js"></script>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/drive.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
