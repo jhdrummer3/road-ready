@@ -1,7 +1,7 @@
 // Road Ready: start the game.
 "use strict";
 
-const RR_VERSION = "1.0";
+const RR_VERSION = "1.1";
 
 Settings.load();
 Platform.setOrientation(Settings.get("orientation"));

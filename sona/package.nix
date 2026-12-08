@@ -5,7 +5,7 @@
 
 stdenv.mkDerivation {
   pname = "road-ready";
-  version = "1.0";
+  version = "1.1";
   src = ./..;
 
   nativeBuildInputs = [ makeWrapper ];

@@ -32,6 +32,11 @@ Uncle Ray. Buy your own truck and finish the story so far.
 - Settings: lock the screen to portrait or landscape (Android), volume,
   engine volume, assisted or normal steering, short or full hints,
   vibration, and the game's own voice for playing without a screen reader.
+- Apartment, Job, Bank & In-Game Phones: rent your Cedar Falls apartment ($350)
+  with front door lock/unlock, apply and get hired at a job, open your bank
+  account (strictly unlocked only after renting an apartment and getting a job),
+  and buy flip phones or smartphones to call, text, and use mobile banking
+  with 41 CC0/Public Domain sound effects (`web/sounds/SOURCES.md`).
 
 ## Playing
 

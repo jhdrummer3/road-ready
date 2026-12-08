@@ -62,6 +62,8 @@ RR_DATA.prices = {
   cdlFee: 100,
   cdlBonus: 1500,      // Uncle Ray's welcome bonus when you get your CDL
   companyShare: 0.5,   // part of the pay you keep in Ray's company truck
+  apartmentRent: 350,  // first month and lease security deposit
+  bankBonus: 25,       // checking account welcome bonus
 };
 
 // ------------------------------------------------------------ achievements
@@ -88,6 +90,10 @@ RR_DATA.achievements = [
   { id: "rich", name: "Five Figures", about: "Have 10,000 dollars or more." },
   { id: "miles", name: "Road Warrior", about: "Drive 50 miles in total." },
   { id: "story", name: "To Be Continued", about: "Finish the story so far." },
+  { id: "renter", name: "Home Lease", about: "Rent your apartment in Cedar Falls." },
+  { id: "hired", name: "On the Payroll", about: "Apply and get hired at a job." },
+  { id: "banked", name: "Bank Account Open", about: "Rent an apartment, get a job, and open a bank account." },
+  { id: "phone", name: "Connected", about: "Buy an in-game phone and make your first call." },
 ];
 
 // ------------------------------------------------------------------- story
@@ -249,6 +255,45 @@ RR_DATA.truckJobs = [
   { what: "Haul furniture", to: "a store in {town}", pay: 850, miles: 3.5 },
   { what: "Haul gravel", to: "a road crew near {town}", pay: 1000, miles: 4.0 },
   { what: "Haul frozen food", to: "a warehouse in {town}", pay: 1250, miles: 5.0 },
+];
+
+RR_DATA.careerJobs = [
+  { id: "runner", title: "Local Parcel Runner", employer: "Cedar Falls Express", pay: 160,
+    about: "Sort and deliver local town parcels for $160 per shift." },
+  { id: "parts", title: "Auto Parts Courier", employer: "Rosa's Auto & Tire", pay: 220,
+    about: "Run auto parts between shops for $220 per shift." },
+  { id: "dock", title: "Night Dock Clerk", employer: "Ray's Hauling Yard", pay: 280,
+    about: "Log incoming freight trailers and invoices for $280 per shift." },
+];
+
+RR_DATA.phones = [
+  { id: "flip", name: "Budget Flip Phone", price: 95, tier: 1,
+    about: "Reliable flip phone for calling contacts, sending texts, and emergency roadside help." },
+  { id: "smart", name: "Cedar Falls Smartphone", price: 380, tier: 2,
+    about: "Accessible smartphone with calls, texts, mobile banking app, and dispatch alerts." },
+  { id: "pro", name: "Flagship Pro Phone", price: 890, tier: 3,
+    about: "Fast flagship phone with full mobile banking, instant rent pay, and clear speaker audio." },
+];
+
+RR_DATA.phoneContacts = [
+  { id: "ray", name: "Uncle Ray", number: "555-0122",
+    call: "Uncle Ray answers: 'Keep saving, rent your place, and check in any time!'",
+    sms: "Uncle Ray: Freight is booming this week. Drive safe!" },
+  { id: "diaz", name: "Instructor Diaz", number: "555-0136",
+    call: "Instructor Diaz picks up: 'Full stops at stop signs and keep both hands steady on the wheel.'",
+    sms: "Instructor Diaz: Driving school bays are open whenever you are ready." },
+  { id: "landlord", name: "Landlord Miller", number: "555-0114",
+    call: "Landlord Miller says: 'Keep your lease paid at $350 a month and lock up before driving.'",
+    sms: "Landlord Miller: Apartment maintenance completed in building A." },
+  { id: "bank", name: "Cedar Falls Bank", number: "555-0190",
+    call: "Bank desk: 'Once you have both an apartment lease and a job, you can open checking and savings.'",
+    sms: "Cedar Falls Bank: Remember to protect your account number and debit PIN." },
+  { id: "boss", name: "Dispatch Boss", number: "555-0148",
+    call: "Dispatch says: 'Your shifts are open at the Employment office whenever you need steady pay.'",
+    sms: "Dispatch: Direct deposit sends shift checks straight to your checking account." },
+  { id: "rosa", name: "Rosa at the Car Lot", number: "555-0165",
+    call: "Rosa says: 'Come test drive the Chevy Impala, Ford Mustang GT, or Corvette Stingray!'",
+    sms: "Rosa's Car Lot: Fresh inspection stickers ready on all sedans and trucks." },
 ];
 
 function vehicleById(id) {

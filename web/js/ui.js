@@ -157,7 +157,11 @@ function townScreen() {
       btn("Rosa's car lot", () => dealerScreen("car")),
       btn("Big Rig truck dealer", () => dealerScreen("truck")),
       btn("Job board", jobsScreen),
-      btn("Your garage", garageScreen)),
+      btn("Your garage", garageScreen),
+      btn("Your apartment", apartmentScreen),
+      btn("Employment office", employmentScreen),
+      btn("Cedar Falls Bank", bankScreen),
+      btn("Phone shop and your phone", phoneScreen)),
     h("h2", {}, "Game"),
     h("div", { class: "menu" },
       btn("Story", storyScreen),
@@ -713,6 +717,283 @@ document.addEventListener("keydown", e => {
   }
 });
 
+// ----------------------------------------- apartment, job, bank & phone
+function apartmentScreen() {
+  const s = Save.state;
+  const apt = s.apartment;
+  const rent = RR_DATA.prices.apartmentRent;
+  UI.show("Your apartment", () => {
+    const out = [];
+    if (!apt.rented) {
+      out.push(para("You have not rented your Cedar Falls apartment yet. Landlord Miller requires " +
+        money(rent) + " for first month rent and lease keys. You need an apartment lease as proof of address before opening a bank account."));
+      out.push(h("div", { class: "menu" },
+        btn("Rent apartment for " + money(rent), () => {
+          if (s.money < rent) return Speech.say("You need " + money(rent) + " cash to rent the apartment.");
+          s.money -= rent;
+          apt.rented = true;
+          apt.inside = true;
+          apt.locked = true;
+          Achievements.award("renter");
+          Save.write();
+          Sound.play("lease_sign");
+          Speech.say("Lease signed for " + money(rent) + ". You got your keys and stepped inside with the door locked.");
+          apartmentScreen();
+        }, { blocked: s.money < rent ? "You need " + money(rent) + " to rent the apartment." : null }),
+        UI.backButton("Back to town", goTown)));
+      return out;
+    }
+    const where = apt.inside ? "Inside your apartment" : "Outside in the hallway";
+    const lockTxt = apt.locked ? "Locked" : "Unlocked";
+    out.push(h("p", { class: "status" }, "Lease: Active in Cedar Falls. Location: " + where +
+      ". Front door: " + lockTxt + ". Money: " + money(s.money) + "."));
+    out.push(h("div", { class: "menu" },
+      btn(apt.locked ? "Unlock front door" : "Lock front door", () => {
+        apt.locked = !apt.locked;
+        Sound.play(apt.locked ? "door_lock" : "door_unlock");
+        Save.write();
+        Speech.say(apt.locked ? "Front door locked." : "Front door unlocked.");
+        apartmentScreen();
+      }),
+      btn(apt.inside ? "Step outside" : "Enter apartment", () => {
+        if (apt.locked) {
+          Sound.play("door_lock");
+          return Speech.say("The front door is locked. Unlock it first.");
+        }
+        apt.inside = !apt.inside;
+        Sound.play("door_open");
+        setTimeout(() => Sound.play("footstep"), 300);
+        setTimeout(() => Sound.play("door_close"), 650);
+        Save.write();
+        Speech.say(apt.inside ? "You stepped inside your apartment." : "You stepped outside. Lock your door before heading to drive.");
+        apartmentScreen();
+      }),
+      btn("Pay monthly rent (" + money(rent) + ")", () => {
+        if (s.bank.opened && s.bank.checking >= rent) {
+          s.bank.checking -= rent;
+          s.bank.history.unshift("Rent payment -" + money(rent));
+          Sound.play("bank_atm");
+          Speech.say("Paid " + money(rent) + " rent from bank checking.");
+        } else if (s.money >= rent) {
+          s.money -= rent;
+          Sound.play("cash");
+          Speech.say("Paid " + money(rent) + " rent in cash.");
+        } else {
+          Sound.play("bank_denied");
+          return Speech.say("Not enough money or checking balance to pay " + money(rent) + " rent.");
+        }
+        Save.write();
+        apartmentScreen();
+      }),
+      UI.backButton("Back to town", goTown)));
+    return out;
+  }, goTown);
+}
+
+function employmentScreen() {
+  const s = Save.state;
+  const emp = s.employment;
+  UI.show("Employment office", () => {
+    const out = [];
+    if (emp.hired) {
+      out.push(h("p", { class: "status" }, "Employed as " + emp.roleName + " at " + emp.employer +
+        ", earning " + money(emp.pay) + " per shift. Shifts completed: " + emp.shifts + "."));
+      out.push(h("div", { class: "menu" },
+        btn("Work a paid shift (" + money(emp.pay) + ")", () => {
+          emp.shifts += 1;
+          s.stats.earned += emp.pay;
+          if (s.bank.opened && s.bank.directDeposit) {
+            s.bank.checking += emp.pay;
+            s.bank.history.unshift("Payroll deposit (" + emp.employer + ") +" + money(emp.pay));
+            Sound.play("bank_atm");
+            Speech.say("Shift done! Direct deposit sent " + money(emp.pay) + " to bank checking.");
+          } else {
+            s.money += emp.pay;
+            Sound.play("cash");
+            Speech.say("Shift done! Paid " + money(emp.pay) + " cash.");
+          }
+          Achievements.check();
+          Save.write();
+          employmentScreen();
+        })));
+    } else {
+      out.push(para("You are not hired at a job yet. Apply and get hired below so you can earn paychecks and open a bank account."));
+    }
+    out.push(h("h2", {}, "Open positions"));
+    RR_DATA.careerJobs.forEach(job => {
+      out.push(para(job.title + " at " + job.employer + " - " + money(job.pay) + " per shift. " + job.about));
+      const active = emp.hired && emp.roleId === job.id;
+      out.push(h("div", { class: "menu" },
+        btn(active ? "Current job: " + job.title : "Apply and get hired: " + job.title, () => {
+          emp.hired = true;
+          emp.roleId = job.id;
+          emp.roleName = job.title;
+          emp.employer = job.employer;
+          emp.pay = job.pay;
+          Achievements.award("hired");
+          Save.write();
+          Sound.play("job_hired");
+          Speech.say("You are hired as a " + job.title + " at " + job.employer + " for " + money(job.pay) + " per shift!");
+          employmentScreen();
+        }, { blocked: active ? "You already hold this job." : null })));
+    });
+    out.push(h("div", { class: "menu" }, UI.backButton("Back to town", goTown)));
+    return out;
+  }, goTown);
+}
+
+function bankScreen() {
+  const s = Save.state;
+  const b = s.bank;
+  const aptOk = s.apartment.rented;
+  const jobOk = s.employment.hired;
+  const bonus = RR_DATA.prices.bankBonus;
+  UI.show("Cedar Falls Bank", () => {
+    const out = [];
+    if (!b.opened) {
+      out.push(para("Bank policy requires BOTH proof of address (rent an apartment) AND steady employment (get a job) before opening a bank account."));
+      out.push(h("p", { class: "status" },
+        "Apartment lease: " + (aptOk ? "Verified." : "Missing. Rent an apartment first.") + " " +
+        "Job verification: " + (jobOk ? "Verified (" + s.employment.employer + ")." : "Missing. Get a job first.")));
+      let blockMsg = null;
+      if (!aptOk && !jobOk) blockMsg = "Denied: Rent an apartment and get a job before opening a bank account.";
+      else if (!aptOk) blockMsg = "Denied: Rent an apartment first for proof of address before opening a bank account.";
+      else if (!jobOk) blockMsg = "Denied: Get a job first at the Employment office before opening a bank account.";
+      out.push(h("div", { class: "menu" },
+        btn("Open bank account", () => {
+          if (blockMsg) {
+            Sound.play("bank_denied");
+            return Speech.say(blockMsg);
+          }
+          b.opened = true;
+          b.accountNo = "CF-" + Math.floor(100000 + Math.random() * 900000);
+          b.checking += bonus;
+          b.history.unshift("Account opened +" + money(bonus) + " welcome bonus");
+          Achievements.award("banked");
+          Save.write();
+          Sound.play("bank_open");
+          Speech.say("Bank account " + b.accountNo + " opened with a " + money(bonus) + " checking bonus!");
+          bankScreen();
+        }),
+        aptOk ? null : btn("Go rent an apartment", apartmentScreen),
+        jobOk ? null : btn("Go to Employment office", employmentScreen),
+        UI.backButton("Back to town", goTown)));
+      return out;
+    }
+    out.push(h("p", { class: "status" }, "Account " + b.accountNo + ". Checking: " + money(b.checking) +
+      ". Savings: " + money(b.savings) + ". Cash in wallet: " + money(s.money) +
+      ". Direct deposit: " + (b.directDeposit ? "On" : "Off") + "."));
+    out.push(h("div", { class: "menu" },
+      btn("Deposit $100 cash", () => {
+        if (s.money < 100) { Sound.play("bank_denied"); return Speech.say("You need $100 cash to deposit."); }
+        s.money -= 100; b.checking += 100; b.history.unshift("ATM deposit +$100");
+        Sound.play("bank_atm"); Save.write();
+        Speech.say("Deposited $100. Checking now " + money(b.checking) + ".");
+        bankScreen();
+      }),
+      btn("Withdraw $100 cash", () => {
+        if (b.checking < 100) { Sound.play("bank_denied"); return Speech.say("Checking balance is under $100."); }
+        b.checking -= 100; s.money += 100; b.history.unshift("ATM withdrawal -$100");
+        Sound.play("bank_atm"); Save.write();
+        Speech.say("Withdrew $100 cash. Checking now " + money(b.checking) + ".");
+        bankScreen();
+      }),
+      btn("Transfer $100 to savings", () => {
+        if (b.checking < 100) { Sound.play("bank_denied"); return Speech.say("Need $100 in checking to transfer."); }
+        b.checking -= 100; b.savings += 100; b.history.unshift("Savings transfer +$100");
+        Sound.play("bank_atm"); Save.write();
+        Speech.say("Transferred $100 to savings. Savings now " + money(b.savings) + ".");
+        bankScreen();
+      }),
+      btn("Direct deposit: " + (b.directDeposit ? "Turn off" : "Turn on"), () => {
+        b.directDeposit = !b.directDeposit;
+        Save.write();
+        Speech.say("Direct deposit " + (b.directDeposit ? "turned on." : "turned off."));
+        bankScreen();
+      }),
+      UI.backButton("Back to town", goTown)));
+    if (b.history.length) {
+      out.push(h("h2", {}, "Recent transactions"));
+      out.push(h("ul", {}, b.history.slice(0, 6).map(x => h("li", {}, x))));
+    }
+    return out;
+  }, goTown);
+}
+
+function phoneScreen() {
+  const s = Save.state;
+  const ph = s.phone;
+  UI.show("Phone shop and your phone", () => {
+    const out = [];
+    if (ph.model) {
+      out.push(h("p", { class: "status" }, "Your phone: " + ph.modelName + ", number " + ph.number +
+        ", cash " + money(s.money) + "."));
+    } else {
+      out.push(para("You do not own a phone yet. Buy an in-game phone below to make calls, send and read texts, and use mobile banking."));
+    }
+    out.push(h("h2", {}, "Buy or upgrade phone"));
+    out.push(h("div", { class: "menu" },
+      RR_DATA.phones.map(p => {
+        const own = ph.model === p.id;
+        return btn((own ? "Owned: " : "Buy ") + p.name + " (" + money(p.price) + ")", () => {
+          if (own) return Speech.say("You already use the " + p.name + ".");
+          if (s.money < p.price) return Speech.say("You need " + money(p.price) + " cash.");
+          s.money -= p.price;
+          ph.model = p.id;
+          ph.modelName = p.name;
+          ph.tier = p.tier;
+          if (!ph.number) ph.number = "555-" + Math.floor(1000 + Math.random() * 9000);
+          ph.texts.unshift("Carrier: Activated " + p.name + " on " + ph.number + ".");
+          Save.write();
+          Sound.play("cash");
+          setTimeout(() => Sound.play("phone_text"), 320);
+          Speech.say("Bought " + p.name + "! Your phone number is " + ph.number + ".");
+          phoneScreen();
+        }, { blocked: own ? "Already your active phone." : (s.money < p.price ? "Need " + money(p.price) + "." : null) });
+      })));
+
+    if (ph.model) {
+      out.push(h("h2", {}, "Call or text contacts"));
+      RR_DATA.phoneContacts.forEach(ct => {
+        out.push(h("div", { class: "menu" },
+          btn("Call " + ct.name + " (" + ct.number + ")", () => {
+            Sound.play("phone_dial");
+            setTimeout(() => Sound.play("phone_ring"), 450);
+            Achievements.award("phone");
+            Save.write();
+            Speech.say("Dialing " + ct.name + ". " + ct.call);
+          }),
+          btn("Text " + ct.name, () => {
+            ph.texts.unshift(ct.sms);
+            ph.texts = ph.texts.slice(0, 12);
+            Save.write();
+            Sound.play("phone_text");
+            Speech.say("Text sent to " + ct.name + ". Reply: " + ct.sms);
+            phoneScreen();
+          })));
+      });
+      out.push(h("h2", {}, "Phone tools and inbox"));
+      out.push(h("div", { class: "menu" },
+        btn("Mobile banking app", () => {
+          if (ph.tier < 2) { Sound.play("bank_denied"); return Speech.say("Flip phones cannot run mobile banking. Upgrade to Smartphone or Flagship Pro."); }
+          if (!s.bank.opened) { Sound.play("bank_denied"); return Speech.say("No bank account opened yet. Rent an apartment and get a job first."); }
+          Sound.play("bank_atm");
+          Speech.say("Mobile banking: Account " + s.bank.accountNo + ", checking " + money(s.bank.checking) + ", savings " + money(s.bank.savings) + ".");
+        }),
+        btn("Hang up call", () => {
+          Sound.play("phone_hangup");
+          Speech.say("Call ended.");
+        })));
+      if (ph.texts.length) {
+        out.push(h("h3", {}, "Recent texts"));
+        out.push(h("ul", {}, ph.texts.slice(0, 5).map(t => h("li", {}, t))));
+      }
+    }
+    out.push(h("div", { class: "menu" }, UI.backButton("Back to town", goTown)));
+    return out;
+  }, goTown);
+}
+
 // -------------------------------------------------------- achievements
 function achievementsScreen() {
   const s = Save.state;
@@ -812,7 +1093,7 @@ function creditsScreen() {
   UI.show("Credits", () => [
     para("Road Ready, version " + RR_VERSION + "."),
     para("Made for Sona, the accessible desktop for blind users, and for Android with TalkBack."),
-    para("All sounds were made from scratch for this game with the sox sound tool, and are free to share."),
+    para("Engine, horn, door lock, lease, bank, phone, and vehicle sound effects are mastered from CC0 and Public Domain assets alongside sox sound tools."),
     para("This is the first step of the game. More chapters, vehicles and places are coming."),
     h("div", { class: "menu" }, UI.backButton("Back", titleScreen)),
   ], titleScreen);

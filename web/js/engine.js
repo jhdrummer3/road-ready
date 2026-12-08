@@ -127,10 +127,12 @@ const Sound = {
   master: null,
   engineBus: null,
   buffers: {},
-  names: ["achievement", "air_brake", "belt", "belt_chime", "brake_squeal", "cash", "click",
-    "crash", "door_close", "door_open", "engine_car", "engine_chevy", "engine_corvette", "engine_ford",
-    "engine_sport", "engine_start_car", "engine_start_truck", "engine_stop", "engine_truck", "fail",
-    "footstep", "horn_car", "horn_truck", "road", "rumble", "shift", "success", "tick", "tock", "warn"],
+  names: ["achievement", "air_brake", "bank_atm", "bank_denied", "bank_open", "belt", "belt_chime",
+    "brake_squeal", "cash", "click", "crash", "door_close", "door_lock", "door_open", "door_unlock",
+    "engine_car", "engine_chevy", "engine_corvette", "engine_ford", "engine_sport",
+    "engine_start_car", "engine_start_truck", "engine_stop", "engine_truck", "fail",
+    "footstep", "horn_car", "horn_truck", "job_hired", "lease_sign", "phone_dial", "phone_hangup",
+    "phone_ring", "phone_text", "road", "rumble", "shift", "success", "tick", "tock", "warn"],
 
   // Browsers only allow sound after the player presses something.
   unlock() {
@@ -162,6 +164,27 @@ const Sound = {
     this.master.gain.value = Settings.get("volume") / 100;
     this.engineBus.gain.value = Settings.get("engineVolume") / 100;
   },
+  _make3DPanner(pan) {
+    if (this.ctx.createPanner) {
+      const p = this.ctx.createPanner();
+      p.panningModel = "HRTF";
+      p.distanceModel = "inverse";
+      if (p.positionX) {
+        p.positionX.value = pan * 2.5;
+        p.positionY.value = 0;
+        p.positionZ.value = -1.0;
+      } else if (p.setPosition) {
+        p.setPosition(pan * 2.5, 0, -1.0);
+      }
+      return p;
+    }
+    if (this.ctx.createStereoPanner) {
+      const p = this.ctx.createStereoPanner();
+      p.pan.value = pan;
+      return p;
+    }
+    return null;
+  },
   play(name, opts) {
     opts = opts || {};
     if (!this.ctx || !this.buffers[name]) return;
@@ -171,10 +194,9 @@ const Sound = {
     const g = this.ctx.createGain();
     g.gain.value = opts.vol == null ? 1 : opts.vol;
     let node = src.connect(g);
-    if (opts.pan && this.ctx.createStereoPanner) {
-      const p = this.ctx.createStereoPanner();
-      p.pan.value = opts.pan;
-      node = node.connect(p);
+    if (opts.pan) {
+      const p = this._make3DPanner(opts.pan);
+      if (p) node = node.connect(p);
     }
     node.connect(opts.engine ? this.engineBus : this.master);
     src.start();
@@ -225,6 +247,10 @@ function newGameState() {
     stats: { miles: 0, carJobs: 0, truckJobs: 0, ownTruckHauls: 0, goodStops: 0,
       perfectDrives: 0, earned: 0 },
     jobs: [],
+    apartment: { rented: false, inside: false, locked: true, rent: RR_DATA.prices.apartmentRent },
+    employment: { hired: false, roleId: null, roleName: "", employer: "", pay: 0, shifts: 0 },
+    bank: { opened: false, accountNo: "", checking: 0, savings: 0, directDeposit: true, history: [] },
+    phone: { model: null, modelName: "", tier: 0, number: "", texts: [] },
     savedAt: 0,
   };
 }
@@ -242,7 +268,7 @@ const Save = {
     // Fill in anything a newer version added.
     const fresh = newGameState();
     this.state = Object.assign(fresh, data);
-    ["licenses", "paid", "lessons", "stats"].forEach(k => {
+    ["licenses", "paid", "lessons", "stats", "apartment", "employment", "bank", "phone"].forEach(k => {
       this.state[k] = Object.assign(fresh[k] || {}, data[k] || {});
     });
     return true;
