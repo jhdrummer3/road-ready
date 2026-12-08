@@ -26,6 +26,7 @@ WEB = next((p for p in (
     os.environ.get("ROAD_READY_WEB", ""),
     os.path.join(HERE, "..", "share", "road-ready", "web"),
     os.path.join(HERE, "..", "web"),
+    os.path.join(HERE, "web"),
 ) if p and os.path.isfile(os.path.join(p, "index.html"))), None)
 
 DATA = os.path.join(os.environ.get("XDG_DATA_HOME", os.path.expanduser("~/.local/share")), "road-ready")
