@@ -122,16 +122,17 @@ def play(browser_type, full):
     g.click("New game")
     page.wait_for_timeout(1500)
     sounds = g.state("Object.keys(Sound.buffers).length")
-    note("   sounds loaded: %d of 26" % sounds)
-    no_device = sounds != 26 and page.evaluate("""Promise.race([
+    expected_sounds = g.state("Sound.names.length")
+    note("   sounds loaded: %d of %d" % (sounds, expected_sounds))
+    no_device = sounds != expected_sounds and page.evaluate("""Promise.race([
         Sound.ctx ? Sound.ctx.resume().then(() => false, () => true) : true,
         new Promise(ok => setTimeout(() => ok(false), 2000))])""")
     if no_device:
         # Hidden Safari engine on Linux has no sound card, so it never
         # finishes preparing sounds. Real iPhones and iPads do.
         note("   (this hidden browser has no sound device, so the sound check is skipped)")
-    elif sounds != 26:
-        problems.append("%s: only %d of 26 sounds loaded" % (name, sounds))
+    elif sounds != expected_sounds:
+        problems.append("%s: only %d of %d sounds loaded" % (name, sounds, expected_sounds))
     g.heading("Chapter 1")
     g.click("Continue")
     g.heading("Cedar Falls")

@@ -15,6 +15,7 @@ Car, truck, and vehicle sound assets in this directory are mastered from Creativ
 - `shift.wav`: `free-sfx-library` (`mechanical-latch-heavy.wav` and `mechanical-lock-heavy.wav`, CC0 1.0).
 - `tick.wav`, `tock.wav`: `free-sfx-library` (`ui-toggle-switch-on.wav` and `ui-toggle-switch-off.wav`, CC0 1.0).
 - `door_open.wav`, `door_close.wav`: `free-sfx-library` (`plinkfx/mechanic/door-open-1.wav` and `door-close-1.wav`, CC0 1.0).
+- `footstep.wav`: `free-sfx-library` (`jinglescript-sfx/footstep-concrete.wav`, CC0 1.0).
 - `click.wav`, `warn.wav`, `success.wav`, `achievement.wav`, `rumble.wav`: `free-sfx-library` (CC0 1.0).
 - `cash.wav`: Wikimedia Commons `File:Cash register.ogg` (Public Domain).
 - `belt.wav`, `belt_chime.wav`, `fail.wav`, `road.wav`: synthesized CC0 assets from `tools/make-sounds.sh`.

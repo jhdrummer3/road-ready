@@ -666,7 +666,7 @@ function driveScreen(d, first) {
   }, 250);
 }
 
-const KEY_HELP = "Keys: Up arrow gas, Down arrow brake, X full stop, Left and Right arrows steer, " +
+const KEY_HELP = "Keys: Arrow keys walk around outside; inside: Up arrow gas, Down arrow brake, X full stop, Left and Right arrows steer, " +
   "Z left signal, C right signal, G get in or out, U seat belt, E engine, P park, R reverse, D drive, " +
   "H horn, S status, N what's next, A repeat, Escape pause.";
 

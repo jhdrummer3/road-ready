@@ -120,6 +120,7 @@ class Drive {
     this.route = opts.route;
     this.events = this.route.events.map(e => Object.assign({ done: false, said: 0 }, e));
     this.inside = false; this.belt = false; this.engine = false;
+    this.walkX = -1; this.walkY = 0;
     this.gear = "P"; this.gas = 0; this.brake = 0; this.signal = 0;
     this.speed = 0; this.pos = 0; this.lane = 0; this.limit = 25;
     this.score = 100; this.issues = []; this.crashed = false;
@@ -200,11 +201,39 @@ class Drive {
       Sound.play("door_open");
       setTimeout(() => Sound.play("door_close"), 700);
       this.inside = false;
+      this.walkX = -1; this.walkY = 0;
       if (this.belt) { this.belt = false; }
-      this.say(this.engine ? "You get out. The engine is still running." : "You get out and close the door.");
+      this.say(this.engine ? "You get out. The engine is still running. Arrow keys walk around." : "You get out and close the door. Arrow keys walk around.");
       if (this.arrived) this.finish(true);
     }
     this.tutorialCheck();
+  }
+  walk(dx, dy) {
+    if (this.inside || this.finished) return;
+    const nx = Math.max(-1, Math.min(1, this.walkX + dx));
+    const ny = Math.max(-1, Math.min(2, this.walkY + dy));
+    if (nx === this.walkX && ny === this.walkY) {
+      return this.say("Edge of the lot. Step back toward the " + this.v.name + ".");
+    }
+    this.walkX = nx; this.walkY = ny;
+    Sound.play("footstep", { pan: nx * 0.65 });
+    const rear = this.truck ? "trailer doors and brake lights." : "trunk and taillights.";
+    const mid = this.truck ? "drive wheels and air lines." : "rear quarter panel.";
+    const spots = {
+      "-1,-1": "Front left corner by the headlight and front tire.",
+      "0,-1": "In front of the hood and bumper.",
+      "1,-1": "Front right corner by the passenger headlight.",
+      "-1,0": "At the driver door. Press G or Get in to climb inside.",
+      "0,0": "Standing beside the cab roof.",
+      "1,0": "At the passenger door and mirror.",
+      "-1,1": "Left side beside the " + mid,
+      "0,1": "Midway alongside the " + this.v.name + ".",
+      "1,1": "Right side beside the fuel door and " + mid,
+      "-1,2": "Left rear corner of the " + this.v.name + ".",
+      "0,2": "Behind the " + rear,
+      "1,2": "Right rear corner of the " + this.v.name + ".",
+    };
+    this.say(spots[nx + "," + ny] || "Walking beside the " + this.v.name + ".");
   }
   toggleBelt() {
     if (!this.inside) return this.say("Get in first.");
@@ -278,7 +307,7 @@ class Drive {
 
   // --------------------------------------------------------------- pedals
   pressGas() {
-    if (!this.inside) return this.say("Get in first.");
+    if (!this.inside) return this.walk(0, -1);
     if (this.brake > 0) {
       this.brake = 0;
       this.say("Brake released.");
@@ -291,7 +320,7 @@ class Drive {
     this.tutorialCheck();
   }
   pressBrake() {
-    if (!this.inside) return this.say("Get in first.");
+    if (!this.inside) return this.walk(0, 1);
     if (this.gas > 0) {
       this.gas = 0;
       this.say("Off the gas.");
@@ -310,7 +339,7 @@ class Drive {
 
   // ------------------------------------------------------------- steering
   steer(dir) {
-    if (!this.inside) return this.say("Get in first.");
+    if (!this.inside) return this.walk(dir, 0);
     if (this.speed < 0.5) return this.say("The wheel turns, but you're not moving.");
     this.lane = Math.max(-1.2, Math.min(1.2, this.lane + dir * 0.2));
     this.steered = true;
