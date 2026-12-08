@@ -128,9 +128,9 @@ const Sound = {
   engineBus: null,
   buffers: {},
   names: ["achievement", "air_brake", "belt", "belt_chime", "brake_squeal", "cash", "click",
-    "crash", "door_close", "door_open", "engine_car", "engine_sport", "engine_start_car",
-    "engine_start_truck", "engine_stop", "engine_truck", "fail", "footstep", "horn_car", "horn_truck",
-    "road", "rumble", "shift", "success", "tick", "tock", "warn"],
+    "crash", "door_close", "door_open", "engine_car", "engine_chevy", "engine_corvette", "engine_ford",
+    "engine_sport", "engine_start_car", "engine_start_truck", "engine_stop", "engine_truck", "fail",
+    "footstep", "horn_car", "horn_truck", "road", "rumble", "shift", "success", "tick", "tock", "warn"],
 
   // Browsers only allow sound after the player presses something.
   unlock() {
