@@ -598,21 +598,23 @@ class Drive {
       if (waitingAtLine) e.stoppedFor = (e.stoppedFor || 0) + dt;
       if ((waitingAtLine && e.stoppedFor > 3) || (!e.forceRed && e.wait <= 0 && d > 300)) {
         e.state = "green";
-        Sound.play("click");
+        Sound.play(waitingAtLine ? "success" : "click", { vol: 0.55 });
         this.say("The light turns green." + (waitingAtLine ? " Go ahead." : ""));
         if (waitingAtLine && Save.state) Save.state.stats.goodStops++;
       } else if (e.said < 2 && d <= near && this.speed > 8) {
         e.said = 2;
+        Sound.play("warn");
         this.say("Red light. Brake now.", true);
       }
     } else if (e.state === "green" && e.willTurnYellow && d < 350 && d > 150) {
       e.willTurnYellow = false;
       e.state = "yellow";
       e.redIn = 3;
+      Sound.play("warn");
       this.say("The light turns yellow!", true);
     } else if (e.state === "yellow") {
       e.redIn -= dt;
-      if (e.redIn <= 0) { e.state = "red"; e.wait = 6; this.say("The light is red."); }
+      if (e.redIn <= 0) { e.state = "red"; e.wait = 6; Sound.play("warn"); this.say("The light is red."); }
     }
     if (d < -10) {
       e.done = true;
